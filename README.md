@@ -71,8 +71,9 @@ Live at: `https://128y.ir/`
    (`:root` = light, `.dark` = dark). Accent color is `--accent`.
 3. **Fonts** — swap the `next/font/google` imports in `app/[locale]/layout.tsx`
    (currently Vazirmatn + Inter).
-4. **Profile photo** — replace the monogram block in `components/hero.tsx`
-   with a `next/image` (add the file to `public/`, e.g. `public/avatar.webp`).
+4. **Profile photo** — the portrait lives at `public/founder-portrait.webp`
+   (optimized from the JPG original by the `optimize-avatar` workflow) and is
+   rendered with `next/image` in `components/hero.tsx` and the About page.
 5. **CV file** — drop your PDF at `public/resume.pdf`, then restore the
    "Download CV" button: import `DownloadIcon` in `components/hero.tsx` /
    `components/navbar.tsx` and point a `Button` at `"/resume.pdf"`. The button
