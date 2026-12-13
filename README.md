@@ -78,6 +78,7 @@ Live at: `https://128y.ir/`
    "Download CV" button: import `DownloadIcon` in `components/hero.tsx` /
    `components/navbar.tsx` and point a `Button` at `"/resume.pdf"`. The button
    is currently omitted so no visitor hits a 404 before the file exists.
+   (Portrait optimization is handled by the `optimize-avatar` workflow.)
 6. **Social links** — add real profile URLs in `components/footer.tsx`.
 7. **Project screenshots** — replace the gradient monogram cover in
    `components/projects-grid.tsx` with an `<img>`/`next/image` per venture.
