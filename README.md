@@ -73,7 +73,8 @@ Live at: `https://128y.ir/`
    (currently Vazirmatn + Inter).
 4. **Profile photo** — the portrait lives at `public/founder-portrait.webp`
    (optimized from the JPG original by the `optimize-avatar` workflow) and is
-   rendered with `next/image` in `components/hero.tsx` and the About page.
+   rendered with `next/image` via `components/founder-portrait.tsx`, placed
+   between the two About paragraphs on the home page and the About page.
 5. **CV file** — drop your PDF at `public/resume.pdf`, then restore the
    "Download CV" button: import `DownloadIcon` in `components/hero.tsx` /
    `components/navbar.tsx` and point a `Button` at `"/resume.pdf"`. The button

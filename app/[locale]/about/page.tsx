@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { FactsBento } from "@/components/facts-bento";
+import { FounderPortrait } from "@/components/founder-portrait";
 import { SkillsGrid } from "@/components/skills-grid";
 import { SectionHeader } from "@/components/section-header";
 import { Reveal } from "@/components/reveal";
 import { Badge } from "@/components/ui/card";
 import { personal } from "@/lib/data";
-import { withBase } from "@/lib/utils";
 import type { Locale } from "@/lib/locales";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
@@ -32,9 +31,9 @@ export default async function AboutPage({
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-      {/* Editorial opening: portrait + narrative */}
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-        <Reveal className="order-2 lg:order-1">
+      {/* Editorial opening: narrative with the portrait between paragraphs */}
+      <div className="mx-auto max-w-3xl">
+        <Reveal>
           <p className="text-sm font-medium text-accent">{t.aboutTeaser.title}</p>
           <h1 className="mt-3 text-3xl font-black leading-snug tracking-tight sm:text-4xl">
             {t.aboutTeaser.lead}
@@ -46,29 +45,13 @@ export default async function AboutPage({
               <span dir="ltr">MBA / DBA</span>
             </Badge>
           </div>
-          <div className="mt-8 space-y-4 text-base font-light leading-9 text-muted-foreground">
+        </Reveal>
+        <Reveal delay={0.08}>
+          <div className="mt-8 space-y-8 text-base font-light leading-9 text-muted-foreground">
             <p>{t.aboutTeaser.body1}</p>
+            <FounderPortrait alt={t.hero.portraitAlt} />
             <p>{t.aboutTeaser.body2}</p>
           </div>
-        </Reveal>
-
-        <Reveal delay={0.12} className="order-1 lg:order-2">
-          <figure className="group relative mx-auto w-full max-w-sm lg:max-w-md">
-            <div
-              aria-hidden="true"
-              className="absolute -inset-5 rounded-[2rem] bg-gradient-to-tr from-teal-400/30 via-blue-500/25 to-indigo-500/30 opacity-50 blur-2xl transition-opacity duration-500 group-hover:opacity-80"
-            />
-            <div className="relative overflow-hidden rounded-3xl border border-border shadow-lift transition-colors duration-500 group-hover:border-accent/50">
-              <Image
-                src={withBase("/founder-portrait.webp")}
-                alt={t.hero.portraitAlt}
-                width={1086}
-                height={1448}
-                sizes="(max-width: 640px) 384px, (max-width: 1024px) 448px, 448px"
-                className="h-auto w-full object-cover grayscale transition duration-500 group-hover:grayscale-0"
-              />
-            </div>
-          </figure>
         </Reveal>
       </div>
 

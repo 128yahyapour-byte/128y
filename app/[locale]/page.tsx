@@ -5,6 +5,7 @@ import { SkillsGrid } from "@/components/skills-grid";
 import { Timeline } from "@/components/timeline";
 import { ProjectsGrid } from "@/components/projects-grid";
 import { CtaSection } from "@/components/cta";
+import { FounderPortrait } from "@/components/founder-portrait";
 import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/reveal";
@@ -36,7 +37,8 @@ export default async function HomePage({
               <p className="mt-4 text-sm font-light leading-8 text-muted-foreground sm:text-base">
                 {t.aboutTeaser.body1}
               </p>
-              <p className="mt-3 text-sm font-light leading-8 text-muted-foreground sm:text-base">
+              <FounderPortrait alt={t.hero.portraitAlt} className="my-8" />
+              <p className="text-sm font-light leading-8 text-muted-foreground sm:text-base">
                 {t.aboutTeaser.body2}
               </p>
               <Button
