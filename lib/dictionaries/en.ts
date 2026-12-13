@@ -24,6 +24,7 @@ const en: Dict = {
     ctaContact: "Get in touch",
     ctaResume: "Download CV",
     trust: "No outside investors — everything bootstrapped",
+    portraitAlt: "Portrait of Hossein Yahyapour in a black turtleneck and blazer",
   },
   trustBar: {
     label: "Products I have built and led",

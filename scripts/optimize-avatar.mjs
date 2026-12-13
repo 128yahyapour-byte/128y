@@ -1,29 +1,34 @@
 /**
- * One-shot avatar optimizer: converts public/avatar.png into a slim
- * public/avatar.webp sized for its display slot (~320px wide @3x) and
- * removes the heavy PNG. Run by .github/workflows/optimize-avatar.yml.
- * No-ops when only the WebP exists.
+ * One-shot image optimizer: converts heavy originals in public/ into slim
+ * WebP files sized for their display slots and removes the originals.
+ * Jobs: avatar.png -> avatar.webp, founder-portrait.jpg -> founder-portrait.webp.
+ * Run by .github/workflows/optimize-avatar.yml. No-ops when only the WebP
+ * files exist.
  */
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, rmSync, statSync } from "node:fs";
 import sharp from "sharp";
 
-const SRC = "public/avatar.png";
-const OUT = "public/avatar.webp";
+const JOBS = [
+  { src: "public/avatar.png", out: "public/avatar.webp", maxWidth: 1100 },
+  { src: "public/founder-portrait.jpg", out: "public/founder-portrait.webp", maxWidth: 1086 },
+];
 
-if (!existsSync(SRC)) {
-  console.log("optimize-avatar: no avatar.png, nothing to do.");
-  process.exit(0);
+for (const { src, out, maxWidth } of JOBS) {
+  if (!existsSync(src)) {
+    console.log(`optimize-avatar: no ${src}, nothing to do.`);
+    continue;
+  }
+
+  const meta = await sharp(src).metadata();
+  const width = Math.min(maxWidth, meta.width ?? maxWidth);
+
+  await sharp(src)
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality: 80, alphaQuality: 90 })
+    .toFile(out);
+
+  rmSync(src);
+
+  const kb = (statSync(out).size / 1024).toFixed(0);
+  console.log(`optimize-avatar: wrote ${out} (${width}px wide, ${kb} KB) and removed ${src}.`);
 }
-
-const meta = await sharp(SRC).metadata();
-const width = Math.min(1100, meta.width ?? 1100);
-
-await sharp(SRC)
-  .resize({ width, withoutEnlargement: true })
-  .webp({ quality: 80, alphaQuality: 90 })
-  .toFile(OUT);
-
-rmSync(SRC);
-
-const kb = ((await import("node:fs")).statSync(OUT).size / 1024).toFixed(0);
-console.log(`optimize-avatar: wrote ${OUT} (${width}×, ${kb} KB) and removed the PNG.`);
