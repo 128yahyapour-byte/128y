@@ -1,0 +1,37 @@
+name: ساخت خروجی استاتیک برای میزبانی روی لیارا
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: نصب وابستگی‌ها
+        run: npm install
+      - name: ساخت سایت استاتیک
+        env:
+          NEXT_PUBLIC_SITE_URL: https://128y.ir
+        run: npm run build
+      - name: انتشار فایل‌های ساخته‌شده در شاخهٔ static-site
+        run: |
+          mkdir -p /tmp/site
+          cp -r out/. /tmp/site/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan static-site
+          git rm -rf --cached . > /dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r /tmp/site/. .
+          git add -A
+          git commit -m "ساخت خروجی استاتیک برای میزبانی روی لیارا"
+          git push --force origin static-site
