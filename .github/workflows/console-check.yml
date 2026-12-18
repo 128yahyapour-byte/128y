@@ -2,14 +2,19 @@ name: Console check
 
 # Builds the static site, serves it, and prints browser console
 # errors/warnings (hydration mismatch stacks included) into the job log.
+# فقط اجرای دستی: این بررسی سنگین است (Playwright + Chromium) و روی هر push
+# اجرا نمی‌شود تا دقیقه‌های Actions مصرف نشود.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: console-check
+  cancel-in-progress: true
 
 jobs:
   console-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,16 +24,16 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://128y.ir
         run: |
-          npm install
+          npm install --no-audit --no-fund
           npm run build
       - name: Serve out/ at the root (as GitHub Pages does)
         run: |
           npx --yes http-server out -p 8080 --silent &
           sleep 3
-      - name: Install Chromium
-        run: npx --yes playwright@1.49.1 install --with-deps chromium
-      - name: Install playwright package
-        run: npm install playwright@1.49.1 --no-save
+      - name: Install Playwright and Chromium
+        run: |
+          npm install playwright@1.49.1 --no-save --no-audit --no-fund
+          npx playwright install --with-deps chromium
       - name: Check console (static build)
         env:
           CHECK_URL: http://127.0.0.1:8080/fa/

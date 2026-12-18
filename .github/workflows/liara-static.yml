@@ -3,7 +3,13 @@ name: ساخت خروجی استاتیک برای میزبانی روی لیار
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
   workflow_dispatch:
+
+concurrency:
+  group: liara-static-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -11,13 +17,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: نصب وابستگی‌ها
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: ساخت سایت استاتیک
         env:
           NEXT_PUBLIC_SITE_URL: https://128y.ir

@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# فقط اجرای دستی: سایت روی لیارا میزبانی می‌شود و GitHub Pages در مخزن خصوصی
+# به پلن Pro نیاز دارد؛ روی هر push به main دوباره ساخته نمی‌شود تا دقیقهٔ Actions مصرف نشود.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
