@@ -1,14 +1,16 @@
 name: Deploy to GitHub Pages
 
-# GitHub Pages is the host for 128y.ir: no server is needed. The site is built
-# as static files and pushed to the gh-pages branch, which Pages serves.
+# GitHub Pages is the host for 128y.ir: no server is needed. The static export
+# is built here and published with GitHub's own Pages deployment action.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
@@ -28,17 +30,19 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://128y.ir
         run: npm run build
-      - name: Publish the built site to gh-pages
-        run: |
-          mkdir -p /tmp/site
-          cp -r out/. /tmp/site/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan gh-pages
-          git rm -rf --cached . > /dev/null
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -r /tmp/site/. .
-          touch .nojekyll
-          git add -A
-          git commit -m "Build static site for GitHub Pages"
-          git push --force origin gh-pages
+      - name: Keep Jekyll away from the build output
+        run: touch out/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
