@@ -56,9 +56,10 @@ npm run build      # static export to out/ (+ postbuild root copy)
 
 ## Deploy
 
-**GitHub Pages:** push to `main` — the included workflow builds with no base
-path and deploys `out/`. The custom domain `128y.ir` is set by `public/CNAME`.
-Live at: `https://128y.ir/`
+**GitHub Pages:** push to `main` (or run the workflow by hand) — `.github/workflows/deploy.yml`
+builds the static export and deploys `out/` to GitHub Pages. The custom domain
+`128y.ir` is set by `public/CNAME`, and DNS for `128y.ir` and `www.128y.ir` points at
+GitHub Pages, so no personal server is involved. Live at: `https://128y.ir/`
 
 **Any static host (Vercel/Netlify/FreeMilk preview):** build with **no**
 `NEXT_PUBLIC_BASE_PATH` and serve the `out/` directory.
