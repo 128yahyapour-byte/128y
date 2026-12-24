@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { notFound } from "next/navigation";
 import { Vazirmatn, Inter } from "next/font/google";
 import "../globals.css";
@@ -90,20 +89,18 @@ export default async function LocaleLayout({
       className={`${vazir.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
-      {/* next/script beforeInteractive as an <html> child: SSR hoists these
-          into <head> and client hydration matches — verified clean in CI. */}
-      <Script
-        id="theme-init"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{ __html: themeInitScript }}
-      />
-      <Script
-        id="person-jsonld"
-        type="application/ld+json"
-        strategy="beforeInteractive"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      {/* اسکریپت‌ها اسکریپت درون‌خطی ساده در ابتدای body هستند: اسکریپت تم پیش از
+          رنگ‌آمیزی محتوا اجرا می‌شود و JSON-LD در body هم برای موتورهای جست‌وجو
+          معتبر است. با next/script و به‌عنوان فرزند <html>، سرور آن‌ها را به
+          <head> منتقل می‌کند ولی هیدریشن همان جای اول را انتظار دارد و مرورگر
+          خطای هیدریشن (#418) می‌دهد. */}
       <body className="font-sans">
+        <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          id="person-jsonld"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <ThemeProvider>
           <LocaleProvider locale={locale}>
             <a
