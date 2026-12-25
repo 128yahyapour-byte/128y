@@ -19,21 +19,21 @@ export function TrustBar() {
       </div>
 
       <div className="marquee py-6" dir="ltr">
-        <ul className="marquee-track items-center gap-10 px-5">
+        <ul className="marquee-track items-center">
           {[0, 1].map((copy) => (
             <li
               key={copy}
               aria-hidden={copy === 1 ? "true" : undefined}
               className={
                 copy === 1
-                  ? "marquee-dup flex shrink-0 items-center gap-10"
-                  : "flex shrink-0 items-center gap-10"
+                  ? "marquee-dup flex shrink-0 items-center"
+                  : "flex shrink-0 items-center"
               }
             >
               {items.map((v) => (
                 <span
                   key={v.slug}
-                  className="flex items-baseline gap-2 whitespace-nowrap"
+                  className="flex items-baseline gap-2 whitespace-nowrap pe-10"
                 >
                   <span className="text-base font-semibold tracking-tight">
                     {locale === "en" ? v.nameEn : v.name}
