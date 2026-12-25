@@ -49,11 +49,11 @@ jobs:
           path: out
 
       - id: deployment
-        name: Deploy to Pages (source: GitHub Actions)
+        name: Deploy to Pages via GitHub Actions source
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
-      - name: Publish the built site to gh-pages (source: branch)
+      - name: Publish the built site to gh-pages branch
         continue-on-error: true
         run: |
           mkdir -p /tmp/site
