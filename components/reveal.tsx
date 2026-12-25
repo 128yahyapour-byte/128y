@@ -121,7 +121,7 @@ export function MaskReveal({
       {words.map((word, i) => (
         <span
           key={`${word}-${i}`}
-          className="inline-block overflow-hidden pb-[0.12em] align-bottom"
+          className="my-[-0.12em] inline-block overflow-hidden py-[0.12em] align-bottom"
         >
           <motion.span
             data-reveal
