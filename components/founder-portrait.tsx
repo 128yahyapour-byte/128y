@@ -2,9 +2,8 @@ import Image from "next/image";
 import { cn, withBase } from "@/lib/utils";
 
 /**
- * Founder portrait with a soft accent glow behind it. In dark mode the
- * frame blends lightly into the page background so the studio backdrop
- * disappears seamlessly.
+ * Founder portrait in a plain hairline frame; in dark mode the studio
+ * backdrop blends lightly into the page background.
  */
 export function FounderPortrait({
   alt,
@@ -14,12 +13,8 @@ export function FounderPortrait({
   className?: string;
 }) {
   return (
-    <figure className={cn("group relative mx-auto w-full max-w-sm", className)}>
-      <div
-        aria-hidden="true"
-        className="absolute -inset-5 rounded-[2rem] bg-gradient-to-tr from-teal-400/30 via-blue-500/25 to-indigo-500/30 opacity-50 blur-2xl transition-opacity duration-500 group-hover:opacity-80"
-      />
-      <div className="relative overflow-hidden rounded-3xl border border-border shadow-lift dark:[mix-blend-mode:lighten]">
+    <figure className={cn("mx-auto w-full max-w-sm", className)}>
+      <div className="overflow-hidden rounded-xl border border-border shadow-card dark:[mix-blend-mode:lighten]">
         <Image
           src={withBase("/founder-portrait.webp")}
           alt={alt}

@@ -53,7 +53,7 @@ export function Counter({
   }, [value, locale, suffix, reduce]);
 
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={`tabular-nums ${className ?? ""}`}>
       {localizeNumber(0, locale) + suffix}
     </span>
   );

@@ -196,8 +196,8 @@ export const ventures: Venture[] = [
     years: { fa: "۱۳۸۸–۱۳۹۳", en: "2009–2014" },
     startYear: 1388,
     metrics: {
-      fa: "۳۰۰ هزار کاربر ثبت‌شده · ۱۰ هزار کاربر وفادار",
-      en: "300K registered · 10K loyal users",
+      fa: "۳۰۰ هزار کاربر ثبت‌شده و ۱۰ هزار کاربر وفادار",
+      en: "300K registered, 10K loyal users",
     },
     desc: {
       fa: "از پر مخاطب‌ترین مراجع دانلود فایل‌های سمعی و بصری، با اشتراک ماهانه",
@@ -291,6 +291,121 @@ export const skillGroups: SkillGroup[] = [
         "Data-analysis & automation tooling",
       ],
     },
+  },
+];
+
+/**
+ * "How ideas become businesses" — the working method, each step anchored to a
+ * venture that actually went through it. `venture` is a slug from `ventures`,
+ * so the proof is always a real project rather than a claim.
+ */
+export type ProcessStep = {
+  key: string;
+  no: string;
+  title: { fa: string; en: string };
+  desc: { fa: string; en: string };
+  proof: { fa: string; en: string };
+  venture: string;
+};
+
+export const processSteps: ProcessStep[] = [
+  {
+    key: "opportunity",
+    no: "01",
+    title: { fa: "کشف فرصت", en: "Opportunity discovery" },
+    desc: {
+      fa: "کار را از رفتار کاربران شروع می‌کنم، نه از ایده‌ی ذهنی: جایی که تقاضا هست و هنوز پاسخ درستی ندارد.",
+      en: "Work starts with user behaviour, not with a clever idea: where demand exists and no one has answered it properly yet.",
+    },
+    proof: {
+      fa: "بیاتویس، ۱۳۸۷ — هم‌زمان با ورود نخستین گوشی‌های هوشمند، تقاضای واقعی برای کلیپ و موسیقی شکل گرفت.",
+      en: "Bia2Yes, 2008 — the first smartphones arrived and real demand for clips and music appeared with them.",
+    },
+    venture: "bia2yes",
+  },
+  {
+    key: "model",
+    no: "02",
+    title: { fa: "ارزیابی بازار و مدل درآمدی", en: "Market & revenue model" },
+    desc: {
+      fa: "پیش از نوشتن کد، مسیر درآمد روشن می‌شود: چه کسی پول می‌دهد، چرا، و سهم هر طرف چه اندازه است.",
+      en: "Before any code: who pays, why, and how the share is split between the parties.",
+    },
+    proof: {
+      fa: "پاتوق باکس، ۱۳۹۰ — ۷۰ درصد مبلغ دریافتی به کاربرانی می‌رسید که روی آگهی‌ها کلیک می‌کردند.",
+      en: "PatoghBux, 2011 — 70% of revenue went to the users who clicked the ads.",
+    },
+    venture: "patoghbux",
+  },
+  {
+    key: "product",
+    no: "03",
+    title: { fa: "ساخت محصول", en: "Building the product" },
+    desc: {
+      fa: "نسخه‌ی اول کوچک است ولی کامل: وایرفریم، رابط کاربری و مسیر رسیدن کاربر به نتیجه.",
+      en: "A small but complete first version: wireframe, interface, and the path from visitor to outcome.",
+    },
+    proof: {
+      fa: "زیریاب، ۱۳۹۱ — چند ربات، زیرنویس‌های فارسی را از سطح اینترنت جمع می‌کردند تا کاربر با چند کلیک به نتیجه برسد.",
+      en: "Ziryab, 2012 — bots aggregated Persian subtitles across the web so users reached a result in a few clicks.",
+    },
+    venture: "ziryab",
+  },
+  {
+    key: "execution",
+    no: "04",
+    title: { fa: "اجرا و تیم", en: "Execution & team" },
+    desc: {
+      fa: "فرآیند اجرایی، نیروی انسانی و زیرساخت؛ همان‌جا که ایده به محصول قابل ارائه تبدیل می‌شود.",
+      en: "Processes, people and infrastructure — where the idea becomes a product that ships.",
+    },
+    proof: {
+      fa: "پاتوق دانلود، ۱۳۸۸–۱۳۹۳ — تیمی هفت‌نفره در برنامه‌نویسی، محتوا و طراحی، با ۶۰ ترابایت زیرساخت سرور و ۳۰۰ دامنه.",
+      en: "Patogh-DL, 2009–2014 — a seven-person team across development, content and design, 60TB of server infrastructure and 300 domains.",
+    },
+    venture: "patoghdl",
+  },
+  {
+    key: "growth",
+    no: "05",
+    title: { fa: "رشد", en: "Growth" },
+    desc: {
+      fa: "رشد برای من یعنی تکرار مدل در شهرها و بازارها، نه فقط بزرگ‌تر شدن یک تیم.",
+      en: "Growth means repeating the model across cities and markets, not only scaling one team.",
+    },
+    proof: {
+      fa: "فرزفود، ۱۳۹۴–۱۳۹۹ — فعالیت در مشهد و کاشمر و ارائه‌ی نمایندگی در قشم، بجنورد و یزد.",
+      en: "FerzFood, 2015–2020 — operating in Mashhad and Kashmar, franchised to Qeshm, Bojnord and Yazd.",
+    },
+    venture: "ferzfood",
+  },
+  {
+    key: "crisis",
+    no: "06",
+    title: { fa: "مدیریت بحران و خروج", en: "Crisis & exit" },
+    desc: {
+      fa: "در نقطه‌ی بحران، تصمیم از تحلیل می‌آید: منابع کجا توقف کنند، کدام فعالیت ادامه یابد و خروج با چه شرایطی.",
+      en: "Under pressure the decision comes from analysis: where resources stop, what continues, and on what terms to exit.",
+    },
+    proof: {
+      fa: "پاتوق دانلود، ۱۳۹۳ — در همان بازه‌ی دستور جمع‌آوری، کسب‌وکار فروخته شد و خروج استراتژیک شکل گرفت.",
+      en: "Patogh-DL, 2014 — the business was sold in the same window as the takedown order: a strategic exit.",
+    },
+    venture: "patoghdl",
+  },
+  {
+    key: "renewal",
+    no: "07",
+    title: { fa: "بازآفرینی", en: "Renewal" },
+    desc: {
+      fa: "هر کسب‌وکاری که متوقف می‌شود، دارایی‌اش می‌ماند: برند تازه، مدل تازه یا طرحی آماده برای اجرای بعدی.",
+      en: "When a venture pauses, its assets remain: a new brand, a new model, or a plan kept ready to launch.",
+    },
+    proof: {
+      fa: "دیکو، ۱۳۹۹ — فرزفود با هویت تازه احیا شد؛ فرزمارکت با نسخه‌ی اولیه‌ی آماده، منتظر نقدینگی است.",
+      en: "D-Q, 2020 — FerzFood was revived under a new identity; FerzMarket holds a ready MVP, waiting on liquidity.",
+    },
+    venture: "d-q",
   },
 ];
 

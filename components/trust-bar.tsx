@@ -3,35 +3,49 @@
 import { useI18n } from "@/lib/i18n";
 import { ventures } from "@/lib/data";
 
-/** Soft marquee of the venture names — the résumé's own trust bar. */
+/**
+ * The résumé's own trust strip: every venture, moving slowly on one rule.
+ * The second copy is a clone for the seamless loop and is hidden from
+ * assistive tech (and from reduced-motion readers, where the strip stands still).
+ */
 export function TrustBar() {
-  const { locale } = useI18n();
-  const items = [...ventures, ...ventures]; // duplicated for a seamless loop
+  const { locale, t } = useI18n();
+  const items = [...ventures].sort((a, b) => a.startYear - b.startYear);
 
   return (
-    <section aria-label="products" className="border-y border-border">
-      <div className="mx-auto max-w-6xl px-5 py-6">
-        <p className="mb-4 text-xs font-semibold text-muted-foreground">
-          محصولات
-        </p>
+    <section aria-label={t.trustBar.label} className="border-y border-border">
+      <div className="mx-auto max-w-6xl px-5 pt-7">
+        <p className="eyebrow">{t.trustBar.label}</p>
       </div>
-      <div className="overflow-hidden" dir="ltr">
-        <div className="marquee-track gap-4 pb-6">
-          {items.map((v, i) => (
-            <span
-              key={`${v.slug}-${i}`}
-              dir="ltr"
-              className="flex items-baseline gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-5 py-2.5 text-sm shadow-card"
+
+      <div className="marquee py-6" dir="ltr">
+        <ul className="marquee-track items-center gap-10 px-5">
+          {[0, 1].map((copy) => (
+            <li
+              key={copy}
+              aria-hidden={copy === 1 ? "true" : undefined}
+              className={
+                copy === 1
+                  ? "marquee-dup flex shrink-0 items-center gap-10"
+                  : "flex shrink-0 items-center gap-10"
+              }
             >
-              <span className="font-bold">
-                {locale === "en" ? v.nameEn : v.name}
-              </span>
-              {v.domain ? (
-                <span className="text-xs text-muted-foreground">{v.domain}</span>
-              ) : null}
-            </span>
+              {items.map((v) => (
+                <span
+                  key={v.slug}
+                  className="flex items-baseline gap-2 whitespace-nowrap"
+                >
+                  <span className="text-base font-semibold tracking-tight">
+                    {locale === "en" ? v.nameEn : v.name}
+                  </span>
+                  <span className="numeral text-xs text-muted-foreground">
+                    {v.years[locale]}
+                  </span>
+                </span>
+              ))}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

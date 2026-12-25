@@ -26,9 +26,9 @@ export function LocaleSwitch() {
       disabled={pending}
       aria-label={t.lang.toggle}
       title={t.lang.toggle}
-      className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-muted-foreground transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+      className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
     >
-      <GlobeIcon width={16} height={16} />
+      <GlobeIcon width={18} height={18} />
       {locale === "fa" ? "EN" : "فا"}
     </button>
   );

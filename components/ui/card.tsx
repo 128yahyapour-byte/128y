@@ -7,7 +7,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground shadow-card transition duration-300",
+        "rounded-xl border border-border bg-card text-card-foreground shadow-card transition-colors duration-200",
         className
       )}
       {...props}
@@ -24,13 +24,13 @@ export function Badge({
 }) {
   const tones = {
     accent: "bg-accent-soft text-accent border-accent/25",
-    gold: "bg-amber-400/10 text-amber-600 dark:text-amber-400 border-amber-400/25",
+    gold: "bg-muted text-foreground border-border",
     neutral: "bg-muted text-muted-foreground border-border",
   } as const;
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-semibold",
+        "inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums",
         tones[tone],
         className
       )}

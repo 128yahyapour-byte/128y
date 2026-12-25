@@ -19,3 +19,8 @@ export function toPersianDigits(input: string | number) {
 export function localizeNumber(value: number, locale: string) {
   return locale === "fa" ? toPersianDigits(value) : String(value);
 }
+
+/** Two-digit section index in the reader's own numerals (۰۲ / 02). */
+export function sectionIndex(n: number, locale: string) {
+  return localizeNumber(n, locale).padStart(2, locale === "fa" ? "۰" : "0");
+}

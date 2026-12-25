@@ -51,10 +51,10 @@ export function ContactForm() {
 
   const inputClass = (hasError?: string) =>
     cn(
-      "w-full rounded-lg border bg-background px-4 py-3 text-sm outline-none transition-colors",
-      "placeholder:text-muted-foreground/50",
+      "min-h-11 w-full rounded-lg border bg-background px-4 py-3 text-base outline-none transition-colors",
+      "placeholder:text-muted-foreground/60",
       hasError
-        ? "border-red-500 focus:border-red-500"
+        ? "border-danger focus:border-danger"
         : "border-border focus:border-accent"
     );
 
@@ -62,7 +62,7 @@ export function ContactForm() {
     <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <div>
-          <label htmlFor="cf-name" className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor="cf-name" className="mb-1.5 block text-sm font-medium">
             {t.contact.name}
           </label>
           <input
@@ -77,14 +77,14 @@ export function ContactForm() {
             className={inputClass(errors.name)}
           />
           {errors.name ? (
-            <p id="cf-name-err" role="alert" className="mt-1 text-xs text-red-500">
+            <p id="cf-name-err" role="alert" className="mt-1 text-xs text-danger">
               {errors.name}
             </p>
           ) : null}
         </div>
 
         <div>
-          <label htmlFor="cf-email" className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor="cf-email" className="mb-1.5 block text-sm font-medium">
             {t.contact.email}
           </label>
           <input
@@ -101,14 +101,14 @@ export function ContactForm() {
             className={cn(inputClass(errors.email), "text-left")}
           />
           {errors.email ? (
-            <p id="cf-email-err" role="alert" className="mt-1 text-xs text-red-500">
+            <p id="cf-email-err" role="alert" className="mt-1 text-xs text-danger">
               {errors.email}
             </p>
           ) : null}
         </div>
 
         <div>
-          <label htmlFor="cf-message" className="mb-1.5 block text-sm font-semibold">
+          <label htmlFor="cf-message" className="mb-1.5 block text-sm font-medium">
             {t.contact.message}
           </label>
           <textarea
@@ -123,7 +123,7 @@ export function ContactForm() {
             className={cn(inputClass(errors.message), "resize-y")}
           />
           {errors.message ? (
-            <p id="cf-message-err" role="alert" className="mt-1 text-xs text-red-500">
+            <p id="cf-message-err" role="alert" className="mt-1 text-xs text-danger">
               {errors.message}
             </p>
           ) : null}
@@ -133,28 +133,28 @@ export function ContactForm() {
           type="submit"
           className={cn(
             "inline-flex h-12 select-none items-center justify-center gap-2 rounded-lg px-7",
-            "bg-accent text-base font-semibold text-accent-foreground shadow-card",
-            "transition-[opacity,transform] duration-200 hover:-translate-y-0.5 hover:opacity-90",
-            "active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
+            "bg-accent text-base font-medium text-accent-foreground shadow-card",
+            "transition-[background-color,opacity,transform] duration-150 hover:opacity-90",
+            "active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
           )}
         >
-          <SendIcon width={17} height={17} />
+          <SendIcon width={18} height={18} />
           {t.contact.send}
         </button>
       </form>
 
-      <aside className="h-fit rounded-2xl border border-border bg-card p-6 shadow-card">
-        <p className="text-sm font-semibold text-muted-foreground">{t.contact.or}</p>
+      <aside className="h-fit rounded-xl border border-border bg-card p-6 shadow-card">
+        <p className="text-sm font-medium text-muted-foreground">{t.contact.or}</p>
         <a
           href={contact.phoneHref}
-          className="mt-4 flex items-center gap-3 rounded-xl border border-border p-4 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
+          className="mt-4 flex min-h-11 items-center gap-3 rounded-xl border border-border p-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
         >
           <PhoneIcon width={18} height={18} />
           <span dir="ltr">{contact.phoneDisplay.fa}</span>
         </a>
         <a
           href={contact.emailHref}
-          className="mt-3 flex items-center gap-3 rounded-xl border border-border p-4 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
+          className="mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-border p-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
         >
           <MailIcon width={18} height={18} />
           <span dir="ltr">{contact.email}</span>
@@ -163,7 +163,7 @@ export function ContactForm() {
           href={contact.telegramHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 flex items-center gap-3 rounded-xl border border-border p-4 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
+          className="mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-border p-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
         >
           <SendIcon width={18} height={18} />
           <span dir="ltr">{`@${contact.telegramHandle}`}</span>
@@ -172,7 +172,7 @@ export function ContactForm() {
           href={contact.instagramHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 flex items-center gap-3 rounded-xl border border-border p-4 text-sm font-semibold transition-colors hover:border-accent hover:text-accent"
+          className="mt-3 flex min-h-11 items-center gap-3 rounded-xl border border-border p-4 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
         >
           <InstagramIcon width={18} height={18} />
           <span dir="ltr">{`@${contact.instagramHandle}`}</span>
@@ -184,10 +184,10 @@ export function ContactForm() {
         {toast ? (
           <motion.div
             role="status"
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 24 }}
-            className="fixed bottom-6 start-1/2 z-50 -translate-x-1/2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold shadow-lift"
+            exit={{ opacity: 0, y: 8 }}
+            className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium shadow-lift"
           >
             {t.contact.toast}
           </motion.div>

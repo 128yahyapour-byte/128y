@@ -7,9 +7,9 @@ const variants: Record<Variant, string> = {
   primary:
     "bg-accent text-accent-foreground shadow-card hover:opacity-90 active:opacity-80",
   secondary:
-    "border border-border bg-card text-foreground hover:border-accent hover:text-accent active:translate-y-0",
+    "border border-border bg-card text-foreground hover:border-accent hover:text-accent",
   ghost:
-    "text-muted-foreground hover:text-foreground hover:bg-muted active:translate-y-0",
+    "text-muted-foreground hover:text-foreground hover:bg-muted",
 };
 
 const sizes: Record<Size, string> = {
@@ -41,9 +41,9 @@ export function Button({
     <a
       href={href}
       className={cn(
-        "inline-flex select-none items-center justify-center rounded-lg font-semibold",
-        "transition-[background-color,border-color,color,opacity,transform] duration-200",
-        "hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]",
+        "inline-flex select-none items-center justify-center rounded-lg font-medium",
+        "transition-[background-color,border-color,color,opacity,transform] duration-150",
+        "active:scale-[0.98]",
         "disabled:pointer-events-none disabled:opacity-40",
         variants[variant],
         sizes[size],

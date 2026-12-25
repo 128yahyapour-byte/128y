@@ -6,11 +6,13 @@ import "../globals.css";
 import { LocaleProvider } from "@/lib/i18n";
 import { isLocale } from "@/lib/locales";
 import { ThemeProvider, themeInitScript } from "@/lib/theme";
+import { AstryxProvider } from "@/components/providers";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
 import { contact } from "@/lib/data";
+import { hasResumePdf } from "@/lib/resume";
 
 const vazir = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -76,11 +78,13 @@ export default async function LocaleLayout({
     "@type": "Person",
     name: "Hossein Yahyapour",
     alternateName: "حسین یحیی‌پور",
+    url: `${SITE_URL}/${locale}/`,
     email: contact.email,
     telephone: "+989358424402",
     jobTitle: "Founder & Business Development Strategist",
     description: t.meta.description,
     knowsLanguage: ["fa", "en"],
+    sameAs: [contact.telegramHref, contact.instagramHref],
   };
 
   return (
@@ -103,19 +107,28 @@ export default async function LocaleLayout({
         strategy="beforeInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <body className="font-sans">
+      <body className="grain font-sans">
+        {/* With scripting off, every reveal renders in its final state. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              "<style>[data-reveal]{opacity:1 !important;transform:none !important}</style>",
+          }}
+        />
         <ThemeProvider>
-          <LocaleProvider locale={locale}>
-            <a
-              href="#content"
-              className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
-            >
-              {t.skip}
-            </a>
-            <Navbar />
-            <main id="content">{children}</main>
-            <Footer />
-          </LocaleProvider>
+          <AstryxProvider>
+            <LocaleProvider locale={locale}>
+              <a
+                href="#content"
+                className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
+              >
+                {t.skip}
+              </a>
+              <Navbar hasResume={hasResumePdf} />
+              <main id="content">{children}</main>
+              <Footer />
+            </LocaleProvider>
+          </AstryxProvider>
         </ThemeProvider>
       </body>
     </html>

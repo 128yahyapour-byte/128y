@@ -1,6 +1,9 @@
 # Design System & UX Specification
 ## Hossein Yahyapour — Personal Brand Website
 
+> v1 spec, kept for history. The current tokens, the direction and the rules
+> the site is built to live in [`design-direction.md`](./design-direction.md).
+
 Version 1.0 · Applies to `index.html` (current implementation) and future expansion.
 
 ---

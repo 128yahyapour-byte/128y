@@ -12,18 +12,24 @@ const en: Dict = {
     about: "About",
     experience: "Experience",
     projects: "Projects",
+    blog: "Writing",
     contact: "Contact",
     resume: "Download CV",
   },
   hero: {
-    kicker: "Founder · Product Lead · Business Development Strategist",
+    kicker: "Founder and product lead for internet businesses, MBA and DBA",
+    eyebrow: "Founder · Product builder · Business strategist",
+    statement: "Ideas are easy. Building is the difference.",
     name: "Hossein Yahyapour",
     degrees: "MBA / DBA",
     positioning:
       "Since 2008 I have built 11+ internet products and businesses from zero, bootstrapped with my own capital — from content and music platforms to online food ordering, bulk SMS and B2B supply chains.",
     ctaContact: "Get in touch",
+    ctaProjects: "See the projects",
     ctaResume: "Download CV",
     trust: "No outside investors — everything bootstrapped",
+    figureLabel: "Line drawing of a branch graph showing the path through the ventures",
+    figureCaption: "The path, drawn — every branch is a product",
     portraitAlt: "Portrait of Hossein Yahyapour in a black turtleneck and blazer",
   },
   trustBar: {
@@ -45,7 +51,31 @@ const en: Dict = {
       { value: 17, suffix: "+", label: "years of experience since 2008" },
       { value: 9, suffix: "", label: "founder roles" },
       { value: 300, suffix: "K", label: "registered users on my largest product" },
+      { value: 5, suffix: "", label: "cities served by FerzFood" },
     ],
+  },
+  process: {
+    eyebrow: "How I work",
+    title: "How an idea becomes a business",
+    subtitle:
+      "Seven steps repeated across all eleven products — each one anchored to a venture that actually went through it.",
+    proofLabel: "The same step, in practice",
+    viewCase: "Case study",
+  },
+  work: {
+    read: "Case study",
+    back: "All projects",
+    narrative: "The story",
+    facts: "Facts",
+    roleLabel: "Role",
+    periodLabel: "Period",
+    domainLabel: "Website",
+    outcomeLabel: "Outcome",
+    positionLabel: "Place in the journey",
+    prev: "Previous project",
+    next: "Next project",
+    ctaTitle: "Shall we talk about this project?",
+    ctaButton: "Get in touch",
   },
   values: {
     title: "How I work",
@@ -107,6 +137,16 @@ const en: Dict = {
     subtitle: "Partnership, consulting or a role — one short call is enough.",
     button: "Start the conversation",
   },
+  blog: {
+    title: "Writing",
+    subtitle:
+      "Notes on building products, revenue models and launching internet businesses.",
+    description:
+      "Notes by Hossein Yahyapour on building products, market strategy and launching internet businesses.",
+    all: "All posts",
+    empty: "No posts yet. New notes will appear here soon.",
+    back: "Back to all posts",
+  },
   footer: {
     tagline: "Founder and product lead for internet businesses",
     nav: "Navigation",
@@ -117,7 +157,12 @@ const en: Dict = {
   },
   theme: { toggle: "Toggle light/dark mode" },
   lang: { toggle: "تغییر زبان به فارسی" },
-  a11y: { mainNav: "Main navigation", footerNav: "Footer navigation" },
+  a11y: {
+    mainNav: "Main navigation",
+    footerNav: "Footer navigation",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+  },
 };
 
 export default en;

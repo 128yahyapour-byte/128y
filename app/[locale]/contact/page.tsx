@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { SectionHeader } from "@/components/section-header";
+import { PageTransition } from "@/components/page-transition";
+import { sectionIndex } from "@/lib/utils";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
 
@@ -19,13 +21,20 @@ export default async function ContactPage({
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
+  const { locale: raw } = await params;
+  const locale = (raw === "en" ? "en" : "fa") as "fa" | "en";
   const t = locale === "en" ? en : fa;
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-14 sm:py-20">
-      <SectionHeader title={t.contact.title} subtitle={t.contact.subtitle} />
-      <ContactForm />
-    </div>
+    <PageTransition>
+      <div className="mx-auto max-w-4xl px-5 py-14 sm:py-20">
+        <SectionHeader
+          index={sectionIndex(1, locale)}
+          title={t.contact.title}
+          subtitle={t.contact.subtitle}
+        />
+        <ContactForm />
+      </div>
+    </PageTransition>
   );
 }
