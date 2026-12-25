@@ -24,7 +24,18 @@ export function FactsBento({ compact = false }: { compact?: boolean }) {
       )}
     >
       {items.map((item, i) => (
-        <Reveal key={item.label} delay={i * 0.07} className="bg-card">
+        <Reveal
+          key={item.label}
+          delay={i * 0.07}
+          className={cn(
+            "bg-card",
+            // An odd count would leave a hole in the two-column phone grid;
+            // the last cell takes the full row instead.
+            !compact && items.length % 2 === 1 && i === items.length - 1
+              ? "col-span-2 lg:col-span-1"
+              : ""
+          )}
+        >
           <div className="flex h-full flex-col justify-between gap-6 p-6">
             <p className="flex items-baseline gap-1">
               <Counter

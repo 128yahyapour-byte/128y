@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { processSteps, ventures } from "@/lib/data";
@@ -18,8 +19,21 @@ export function ProcessFlow() {
   const { locale, t } = useI18n();
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
   const step = processSteps[active];
   const venture = ventures.find((v) => v.slug === step.venture);
+
+  // On phones the detail panel sits below the list: bring it into view, but
+  // only when it is off screen, so the tap never jumps the page.
+  const select = (index: number) => {
+    setActive(index);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      panelRef.current?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "nearest",
+      });
+    }
+  };
 
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
@@ -30,7 +44,7 @@ export function ProcessFlow() {
             <li key={item.key}>
               <button
                 type="button"
-                onClick={() => setActive(i)}
+                onClick={() => select(i)}
                 aria-pressed={isActive}
                 className={cn(
                   "group flex w-full items-baseline gap-5 border-b border-border py-4 text-start transition-colors",
@@ -66,7 +80,10 @@ export function ProcessFlow() {
         })}
       </ol>
 
-      <div className="lg:col-span-7 lg:sticky lg:top-24 lg:self-start">
+      <div
+        ref={panelRef}
+        className="lg:col-span-7 lg:sticky lg:top-24 lg:self-start"
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={step.key}

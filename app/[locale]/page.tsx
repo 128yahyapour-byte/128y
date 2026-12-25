@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Hero } from "@/components/hero";
 import { TrustBar } from "@/components/trust-bar";
 import { FactsBento } from "@/components/facts-bento";
@@ -17,6 +18,7 @@ import { sectionIndex } from "@/lib/utils";
 import type { Locale } from "@/lib/locales";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
+import { formatPostDate, getPosts } from "@/lib/blog";
 import { hasResumePdf } from "@/lib/resume";
 
 export async function generateMetadata({
@@ -64,6 +66,7 @@ export default async function HomePage({
   const locale = (raw === "en" ? "en" : "fa") as Locale;
   const t = locale === "en" ? en : fa;
   const no = (n: number) => numeral(n, locale);
+  const posts = getPosts(locale);
 
   return (
     <PageTransition>
@@ -161,11 +164,37 @@ export default async function HomePage({
           title={t.blog.title}
           subtitle={t.blog.subtitle}
         />
+        {posts.length > 0 ? (
+          <ul className="grid gap-5 md:grid-cols-2">
+            {posts.slice(0, 2).map((post, i) => (
+              <li key={post.slug}>
+                <Reveal delay={i * 0.06} className="h-full">
+                  <Link
+                    href={`/${locale}/blog/${post.slug}/`}
+                    className="group flex h-full flex-col rounded-2xl border border-border bg-card p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-lift"
+                  >
+                    <p className="numeral text-xs font-medium text-accent">
+                      <time dateTime={post.date}>
+                        {formatPostDate(post.date, locale)}
+                      </time>
+                    </p>
+                    <h3 className="mt-3 text-xl font-semibold tracking-tight underline-offset-4 group-hover:underline sm:text-2xl">
+                      {post.title}
+                    </h3>
+                    <p className="mt-3 text-sm font-light leading-7 text-muted-foreground">
+                      {post.description}
+                    </p>
+                  </Link>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <Reveal>
           <Button
             href={`/${locale}/blog/`}
             variant="secondary"
-            className="group"
+            className="group mt-8"
           >
             {t.blog.all}
             <ArrowIcon
