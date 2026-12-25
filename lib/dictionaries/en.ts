@@ -107,7 +107,7 @@ const en: Dict = {
   },
   projects: {
     title: "Projects & startups",
-    subtitle: "Each product with its full story — click any card to open it.",
+    subtitle: "Each product with its full story — click any card to open its case study.",
     visit: "Visit site",
     detailsOpen: "More details",
     detailsClose: "Close details",

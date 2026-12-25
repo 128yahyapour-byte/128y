@@ -19,10 +19,10 @@ export function Hero({ hasResume = false }: { hasResume?: boolean }) {
     <section className="relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="hero-wash pointer-events-none absolute inset-0 -z-10"
+        className="hero-wash pointer-events-none absolute inset-0"
       />
 
-      <div className="mx-auto max-w-6xl px-5 pb-10 pt-12 sm:pt-16 lg:pt-20">
+      <div className="relative mx-auto max-w-6xl px-5 pb-10 pt-12 sm:pt-16 lg:pt-20">
         <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Type stack */}
           <div className="lg:col-span-7">

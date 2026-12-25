@@ -116,3 +116,27 @@ UX pass (ui-ux-pro-max priority order):
    (`Button`, `Card`, `Badge`, `Stack`, `Heading`, `Text`) where they fit.
 4. Blog, contact form and OG cards review, and a fresh-context pass over each
    screen against the Floor.
+
+## 2027 editorial pass — components and rules
+
+The founder-identity pass keeps the ledger palette (warm paper, ink, one seal
+red) and adds a typographic system on top of it.
+
+| Rule | Where | Why |
+| --- | --- | --- |
+| `.display` / `.display-2` / `.statement` | `app/globals.css` | One display scale, clamped with `vw` so a headline never needs a per-breakpoint override. |
+| `.eyebrow` | `app/globals.css` | Editorial label. Tracking is Latin-only — letter-spacing breaks Persian joins, so `[dir="rtl"]` resets it. |
+| `.hero-wash`, `.grain` | `app/globals.css` | Two soft washes and a hairline grid behind the hero; a static inline noise over the page. Both pure CSS, both static. |
+| `components/magnetic.tsx` | primary CTAs | Pointer-fine only, springs back on leave, plain wrapper under reduced motion. |
+| `components/reveal.tsx` → `MaskReveal` | Hero headline | Words rise out of a clipped window; split by word, never by character. |
+| `components/process-flow.tsx` | home §03 | Seven steps, each proved by a real venture and linked to its case study — no invented examples. |
+| `components/timeline.tsx` | home §05 | Milestone rail on desktop (`lg+`), vertical ledger on mobile; both from one sorted list. |
+| `components/projects-grid.tsx` | home §06, `/projects` | Asymmetric 6-column grid (4/2) — every card is a door to `/[locale]/work/[slug]/`. |
+| `app/[locale]/work/[slug]/page.tsx` | case studies | Built from `lib/data.ts` only: narrative, facts ledger, previous/next venture, own metadata and OG image. |
+| `components/trust-bar.tsx` | home | Marquee that pauses on hover and focus; the duplicate half is hidden from assistive tech and under reduced motion. |
+| `components/navbar.tsx` | all pages | Monogram, active-route rule, full-height sheet under `lg` (Esc closes, page scroll locks, links close it). |
+
+Numbers shown anywhere on the site are the résumé's own: 11+ products, 17+
+years since 1387, 9 founder roles, 300K registered users on the largest
+product, 5 cities served by FerzFood. Nothing is estimated or rounded up.
+
