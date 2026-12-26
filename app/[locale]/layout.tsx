@@ -5,13 +5,12 @@ import "../globals.css";
 import { LocaleProvider } from "@/lib/i18n";
 import { isLocale } from "@/lib/locales";
 import { ThemeProvider, themeInitScript } from "@/lib/theme";
-import { AstryxProvider } from "@/components/providers";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { PageTransition } from "@/components/page-transition";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
 import { contact } from "@/lib/data";
-import { hasResumePdf } from "@/lib/resume";
 
 const vazir = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -98,7 +97,7 @@ export default async function LocaleLayout({
           معتبر است. با next/script و به‌عنوان فرزند <html>، سرور آن‌ها را به
           <head> منتقل می‌کند ولی هیدریشن همان جای اول را انتظار دارد و مرورگر
           خطای هیدریشن (#418) می‌دهد. */}
-      <body className="grain font-sans">
+      <body className="font-sans">
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           id="person-jsonld"
@@ -106,19 +105,19 @@ export default async function LocaleLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <ThemeProvider>
-          <AstryxProvider>
-            <LocaleProvider locale={locale}>
-              <a
-                href="#content"
-                className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
-              >
-                {t.skip}
-              </a>
-              <Navbar hasResume={hasResumePdf} />
-              <main id="content">{children}</main>
-              <Footer />
-            </LocaleProvider>
-          </AstryxProvider>
+          <LocaleProvider locale={locale}>
+            <a
+              href="#content"
+              className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-accent-foreground"
+            >
+              {t.skip}
+            </a>
+            <Navbar />
+            <main id="content">
+              <PageTransition>{children}</PageTransition>
+            </main>
+            <Footer />
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

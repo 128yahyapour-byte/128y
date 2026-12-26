@@ -1,91 +1,110 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useI18n } from "@/lib/i18n";
-import { ventures } from "@/lib/data";
-import { Badge } from "@/components/ui/card";
+import { ventures, type Venture } from "@/lib/data";
+import { Card, Badge } from "@/components/ui/card";
 import { Reveal } from "@/components/reveal";
-import { ArrowIcon } from "@/components/ui/icons";
-import { cn, localizeNumber } from "@/lib/utils";
 
-/**
- * The portfolio, oldest first. An asymmetric grid — every other card takes
- * two thirds of the row — so the eye moves instead of scanning a table.
- * Each card is a doorway to its case study.
- */
-export function ProjectsGrid({ limit }: { limit?: number }) {
+/** One venture card: click the cover (logo) to reveal the full story. */
+function ProjectCard({ venture, index }: { venture: Venture; index: number }) {
   const { locale, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const v = venture;
+
+  return (
+    <Reveal delay={Math.min(index * 0.05, 0.25)} className="h-full">
+      <Card className="flex h-full flex-col overflow-hidden hover:border-accent/40">
+        {/* Clickable cover = "logo", opens the details */}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls={`story-${v.slug}`}
+          className="relative flex h-28 w-full items-center justify-center bg-gradient-to-br from-accent/15 via-blue-500/10 to-transparent px-4 transition-colors hover:from-accent/25"
+        >
+          <span className="bg-gradient-to-br from-accent to-blue-500 bg-clip-text text-2xl font-black text-transparent">
+            {locale === "en" ? v.nameEn : v.name}
+          </span>
+          <Badge
+            tone={v.role === "founder" ? "gold" : "accent"}
+            className="absolute top-3 end-3"
+          >
+            {v.roleLabel[locale]}
+          </Badge>
+        </button>
+
+        <div className="flex flex-1 flex-col p-5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 className="text-base font-extrabold">
+              {locale === "en" ? v.nameEn : v.name}
+            </h3>
+            <Badge tone="neutral" className="ms-auto">
+              <span dir="ltr">{v.years[locale]}</span>
+            </Badge>
+          </div>
+
+          <p className="mt-1 text-xs font-semibold text-accent">
+            {v.metrics[locale]}
+          </p>
+          <p className="mt-2 text-sm font-light text-muted-foreground">
+            {v.desc[locale]}
+          </p>
+
+          {/* Full story, revealed on demand */}
+          <AnimatePresence initial={false}>
+            {open ? (
+              <motion.div
+                id={`story-${v.slug}`}
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <p className="mt-3 border-t border-border pt-3 text-sm font-light leading-7 text-muted-foreground">
+                  {v.story[locale]}
+                </p>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            className="mt-3 w-fit text-sm font-semibold text-accent hover:underline"
+          >
+            {open ? t.projects.detailsClose : t.projects.detailsOpen}
+          </button>
+
+          {/* Internet address only — plain text, no link */}
+          {v.domain ? (
+            <p
+              dir="ltr"
+              className="mt-4 text-xs font-medium text-muted-foreground"
+            >
+              {v.domain}
+            </p>
+          ) : null}
+        </div>
+      </Card>
+    </Reveal>
+  );
+}
+
+/** Venture cards grid, oldest first so the journey reads chronologically. */
+export function ProjectsGrid({ limit }: { limit?: number }) {
   const items = (limit ? ventures.slice(0, limit) : ventures).sort(
     (a, b) => a.startYear - b.startYear
   );
 
   return (
-    <div className="grid gap-5 md:grid-cols-6">
-      {items.map((v, i) => {
-        const wide = i % 2 === 0;
-        return (
-          <Reveal
-            key={v.slug}
-            delay={Math.min(i * 0.04, 0.2)}
-            className={cn("h-full", wide ? "md:col-span-4" : "md:col-span-2")}
-          >
-            <Link
-              href={`/${locale}/work/${v.slug}/`}
-              className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-lift sm:p-7"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <span className="numeral text-xs text-muted-foreground/70">
-                  {localizeNumber(i + 1, locale).padStart(2, locale === "fa" ? "۰" : "0")}
-                </span>
-                <Badge tone={v.role === "founder" ? "gold" : "accent"}>
-                  {v.roleLabel[locale]}
-                </Badge>
-              </div>
-
-              <h3
-                className={cn(
-                  "mt-5 font-semibold tracking-tight",
-                  wide ? "text-3xl sm:text-4xl" : "text-2xl"
-                )}
-              >
-                {locale === "en" ? v.nameEn : v.name}
-              </h3>
-
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-3 text-xs">
-                <span className="numeral font-medium text-muted-foreground">
-                  {v.years[locale]}
-                </span>
-                <span className="text-accent">{v.metrics[locale]}</span>
-              </p>
-
-              <p className="mt-4 max-w-prose text-sm font-light leading-7 text-muted-foreground">
-                {v.desc[locale]}
-              </p>
-
-              <div className="mt-auto flex items-center justify-between gap-3 pt-7">
-                {v.domain ? (
-                  <span
-                    dir="ltr"
-                    className="numeral text-xs font-medium text-muted-foreground"
-                  >
-                    {v.domain}
-                  </span>
-                ) : (
-                  <span aria-hidden="true" />
-                )}
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
-                  {t.work.read}
-                  <ArrowIcon
-                    width={16}
-                    height={16}
-                    className="transition-transform duration-300 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
-                  />
-                </span>
-              </div>
-            </Link>
-          </Reveal>
-        );
-      })}
+    <div className="grid gap-5 sm:grid-cols-2">
+      {items.map((v, i) => (
+        <ProjectCard key={v.slug} venture={v} index={i} />
+      ))}
     </div>
   );
 }

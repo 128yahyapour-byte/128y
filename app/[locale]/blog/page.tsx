@@ -3,8 +3,7 @@ import Link from "next/link";
 import { formatPostDate, getPosts } from "@/lib/blog";
 import { PageTransition } from "@/components/page-transition";
 import { Reveal } from "@/components/reveal";
-import { SectionHeader } from "@/components/section-header";
-import { sectionIndex } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 import type { Locale } from "@/lib/locales";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
@@ -56,38 +55,40 @@ export default async function BlogPage({
   return (
     <PageTransition>
       <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
-        <SectionHeader
-          index={sectionIndex(1, locale)}
-          title={t.blog.title}
-          subtitle={t.blog.subtitle}
-        />
+        <Reveal>
+          <h1 className="text-balance text-3xl font-semibold leading-snug tracking-tight sm:text-4xl">
+            {t.blog.title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-pretty text-base font-light leading-8 text-muted-foreground">
+            {t.blog.subtitle}
+          </p>
+        </Reveal>
 
         {posts.length === 0 ? (
           <Reveal>
-            <p className="max-w-2xl rounded-2xl border border-border bg-card p-6 text-sm font-light leading-8 text-muted-foreground shadow-card">
+            <p className="mt-10 max-w-2xl rounded-2xl border border-border bg-card p-6 text-sm font-light leading-8 text-muted-foreground shadow-card">
               {t.blog.empty}
             </p>
           </Reveal>
         ) : (
-          <ul className="grid gap-5">
+          <ul className="mt-10 grid gap-5">
             {posts.map((post, i) => (
               <li key={post.slug}>
                 <Reveal delay={Math.min(i * 0.05, 0.25)}>
-                  <Link
-                    href={`/${locale}/blog/${post.slug}/`}
-                    className="group block rounded-2xl border border-border bg-card p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-lift"
-                  >
-                    <p className="numeral text-xs font-medium text-accent">
-                      <time dateTime={post.date}>
-                        {formatPostDate(post.date, locale)}
-                      </time>
-                    </p>
-                    <h2 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
-                      {post.title}
-                    </h2>
-                    <p className="mt-3 text-sm font-light leading-7 text-muted-foreground">
-                      {post.description}
-                    </p>
+                  <Link href={`/${locale}/blog/${post.slug}/`} className="block">
+                    <Card className="p-6 hover:border-accent/40">
+                      <h2 className="text-lg font-semibold sm:text-xl">
+                        {post.title}
+                      </h2>
+                      <p className="mt-1 text-xs font-medium tabular-nums text-accent">
+                        <time dateTime={post.date}>
+                          {formatPostDate(post.date, locale)}
+                        </time>
+                      </p>
+                      <p className="mt-3 text-sm font-light leading-7 text-muted-foreground">
+                        {post.description}
+                      </p>
+                    </Card>
                   </Link>
                 </Reveal>
               </li>

@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 import { getPostSlugs } from "@/lib/blog";
-import { ventures } from "@/lib/data";
 
 export const dynamic = "force-static";
 
@@ -20,12 +19,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/${locale}/blog/${slug}/`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-    ...ventures.map((v) => ({
-      url: `${SITE_URL}/${locale}/work/${v.slug}/`,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
       priority: 0.6,
     })),
   ]);
