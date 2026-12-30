@@ -34,23 +34,22 @@
   </div>
 </div>
 <script>
-const BASE = "https://128yahyapour-byte.github.io/smartarchive-app/";
+const APK_URL = "https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk";
 const el = (id) => document.getElementById(id);
 (async () => {
+  const btn = el("dl");
+  btn.disabled = false;
+  btn.textContent = "دانلود و نصب نسخهٔ جدید";
+  btn.onclick = () => { window.location.href = APK_URL; };
   try {
-    const res = await fetch(BASE + "version.json", { cache: "no-store" });
+    const res = await fetch("https://github.com/128yahyapour-byte/smartarchive-app/releases/latest/download/version.json", { cache: "no-store" });
     if (!res.ok) throw new Error();
     const v = await res.json();
-    const apkUrl = v.apk && v.apk.startsWith("http") ? v.apk : BASE + v.apk;
-    el("version").innerHTML = "نسخهٔ <b>" + (v.versionName || v.versionCode) + "</b> آمادهٔ دانلود است";
-    const btn = el("dl");
-    btn.disabled = false;
-    btn.textContent = "دانلود و نصب نسخهٔ " + (v.versionName || v.versionCode);
-    btn.onclick = () => { window.location.href = apkUrl; };
+    if (v.versionName || v.versionCode) {
+      el("version").innerHTML = "آخرین نسخهٔ منتشرشده: <b>" + (v.versionName || v.versionCode) + "</b>";
+    }
   } catch (e) {
-    el("error").style.display = "block";
-    el("error").textContent = "دریافت اطلاعات نسخه انجام نشد؛ اتصال اینترنت را بررسی کنید.";
-    el("version").style.display = "none";
+    // نمایش نسخه اختیاری است؛ دکمهٔ دانلود مستقل کار می‌کند
   }
 })();
 </script>
