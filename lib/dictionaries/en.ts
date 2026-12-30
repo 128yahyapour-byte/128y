@@ -2,9 +2,9 @@ import type { Dict } from "./fa";
 
 const en: Dict = {
   meta: {
-    title: "Hossein Yahyapour | Product Manager, Startup Founder & Web Design — 128Y",
+    title: "Hossein Yahyapour | Product Manager, Startup Founder, 128Y",
     description:
-      "Hossein Yahyapour (128Y): founder of 11+ Iranian internet startups and product manager since 2008 — from web design and music content to online food ordering and B2B supply chains. MBA & DBA.",
+      "Hossein Yahyapour (128Y): founder of 11+ Iranian internet startups and product manager since 2008 — web design, market strategy and business models. MBA & DBA.",
     keywords: [
       "Hossein Yahyapour",
       "product manager",
