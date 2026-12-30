@@ -51,6 +51,9 @@ export async function generateMetadata({
     description: t.meta.description,
     keywords: t.meta.keywords,
     applicationName: SITE_NAME,
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    },
     authors: [{ name: t.hero.name, url: `${SITE_URL}/${locale}/` }],
     creator: t.hero.name,
     publisher: SITE_NAME,
