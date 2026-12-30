@@ -16,6 +16,7 @@
   .btn { display: block; width: 100%; background: #007AFF; color: #fff; text-decoration: none; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; }
   .btn:disabled { background: #E5E5EA; color: #8E8E93; cursor: default; }
   .btn:active { opacity: .8; }
+  .gh { display: inline-block; margin-top: 10px; font-size: 12px; color: #007AFF; text-decoration: none; }
   .note { margin-top: 14px; font-size: 12px; color: #8E8E93; line-height: 1.8; }
   .error { color: #FF3B30; font-size: 13px; margin-bottom: 16px; display: none; }
 </style>
@@ -28,30 +29,74 @@
   <div class="error" id="error"></div>
   <div class="version" id="version">در حال دریافت اطلاعات نسخه…</div>
   <button class="btn" id="dl" disabled>در حال آماده‌سازی…</button>
+  <a class="gh" href="https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk">دانلود مستقیم از گیت‌هاب (پشتیبان)</a>
   <div class="note">
     پس از دانلود، سیستم‌عامل از شما اجازهٔ «نصب از منابع ناشناس» می‌پرسد؛ اجازه بدهید تا نصب انجام شود.<br>
     نسخهٔ نصب‌شده خودش به‌روزرسانی‌های بعدی را از داخل برنامه دانلود و نصب می‌کند.
   </div>
 </div>
 <script>
-const APK_URL = "https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk";
+const GITHUB_APK_URL = "https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk";
 const el = (id) => document.getElementById(id);
-(async () => {
-  const btn = el("dl");
-  btn.disabled = false;
-  btn.textContent = "دانلود و نصب نسخهٔ جدید";
-  btn.onclick = () => { window.location.href = APK_URL; };
+let info = null;
+
+async function loadInfo() {
   try {
-    const res = await fetch("https://github.com/128yahyapour-byte/smartarchive-app/releases/latest/download/version.json", { cache: "no-store" });
-    if (!res.ok) throw new Error();
-    const v = await res.json();
-    if (v.versionName || v.versionCode) {
-      el("version").innerHTML = "آخرین نسخهٔ منتشرشده: <b>" + (v.versionName || v.versionCode) + "</b>";
+    const res = await fetch("version.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("version.json not found");
+    info = await res.json();
+  } catch (e) {
+    info = null;
+  }
+  if (info && (info.versionName || info.versionCode)) {
+    el("version").innerHTML = "آخرین نسخهٔ منتشرشده: <b>" + (info.versionName || info.versionCode) + "</b>";
+  } else {
+    el("version").textContent = "دانلود مستقیم از گیت‌هاب";
+  }
+  el("dl").disabled = false;
+  el("dl").textContent = "دانلود و نصب نسخهٔ جدید";
+}
+
+async function downloadParts(parts) {
+  const chunks = [];
+  for (let i = 0; i < parts.length; i++) {
+    const res = await fetch(parts[i], { cache: "no-store" });
+    if (!res.ok) throw new Error("part " + (i + 1) + " failed");
+    chunks.push(await res.arrayBuffer());
+    el("dl").textContent = "در حال دانلود… " + Math.round(((i + 1) / parts.length) * 100) + "٪";
+  }
+  const blob = new Blob(chunks, { type: "application/vnd.android.package-archive" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "smartarchive-" + ((info && info.versionName) || "latest") + ".apk";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+
+el("dl").onclick = async () => {
+  const btn = el("dl");
+  btn.disabled = true;
+  el("error").style.display = "none";
+  try {
+    if (info && Array.isArray(info.parts) && info.parts.length) {
+      await downloadParts(info.parts);
+      btn.textContent = "دانلود انجام شد ✔";
+    } else {
+      window.location.href = GITHUB_APK_URL;
+      btn.textContent = "دانلود و نصب نسخهٔ جدید";
     }
   } catch (e) {
-    // نمایش نسخه اختیاری است؛ دکمهٔ دانلود مستقل کار می‌کند
+    el("error").style.display = "block";
+    el("error").textContent = "دانلود ناموفق بود؛ دوباره تلاش کنید یا از لینک پشتیبان گیت‌هاب استفاده کنید.";
+    btn.textContent = "دانلود و نصب نسخهٔ جدید";
   }
-})();
+  btn.disabled = false;
+};
+
+loadInfo();
 </script>
 </body>
 </html>

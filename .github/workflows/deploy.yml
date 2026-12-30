@@ -2,10 +2,18 @@ name: Deploy to GitHub Pages
 
 # GitHub Pages is the host for 128y.ir: no server is needed. The static export
 # is built here and pushed to the gh-pages branch, which Pages serves.
+#
+# The installer of the photo-archive app is also published on this domain: the
+# workflow downloads the newest APK from the app repository's release, splits it
+# into parts smaller than GitHub's file limits and serves them at /downloads/
+# together with a rewritten version.json. Users therefore download from 128y.ir
+# and never need a GitHub account.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: write
@@ -13,6 +21,10 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: true
+
+env:
+  RELEASE_VERSION_URL: https://github.com/128yahyapour-byte/smartarchive-app/releases/latest/download/version.json
+  RELEASE_APK_URL: https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk
 
 jobs:
   build:
@@ -22,16 +34,69 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # In scheduled runs, redeploy only when the app published a new release.
+      - id: check
+        if: github.event_name == 'schedule'
+        run: |
+          RELEASE=$(curl -fsSL "$RELEASE_VERSION_URL" || true)
+          LIVE=$(curl -fsSL "https://128y.ir/downloads/version.json" || true)
+          RC_RELEASE=$(printf '%s' "$RELEASE" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("versionCode",""))' 2>/dev/null || true)
+          RC_LIVE=$(printf '%s' "$LIVE" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("versionCode",""))' 2>/dev/null || true)
+          if [ -n "$RC_RELEASE" ] && [ "$RC_RELEASE" = "$RC_LIVE" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: apk
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          mkdir -p apk_parts dist_apk
+          ok=0
+          # Wait up to 15 minutes for the app repository to publish a new release.
+          for i in $(seq 1 30); do
+            if curl -fL --retry 2 -o dist_apk/app.apk "$RELEASE_APK_URL" \
+               && curl -fL --retry 2 -o dist_apk/version.json "$RELEASE_VERSION_URL"; then
+              ok=1
+              break
+            fi
+            sleep 30
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::warning::APK release not reachable; deploying the site without the installer"
+            echo "apk_ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          split -b 40m -d -a 2 dist_apk/app.apk apk_parts/app.apk.part-
+          python3 - <<'EOF'
+          import json, os
+          v = json.load(open("dist_apk/version.json"))
+          v.pop("apk", None)
+          v["parts"] = sorted(os.listdir("apk_parts"))
+          json.dump(v, open("apk_parts/version.json", "w"), ensure_ascii=False)
+          EOF
+          echo "apk_ok=true" >> "$GITHUB_OUTPUT"
+
       - name: Install dependencies
+        if: steps.check.outputs.skip != 'true'
         run: npm install --no-audit --no-fund
+
       - name: Build static site
+        if: steps.check.outputs.skip != 'true'
         env:
           NEXT_PUBLIC_SITE_URL: https://128y.ir
         run: npm run build
+
       - name: Publish the built site to gh-pages
+        if: steps.check.outputs.skip != 'true'
         run: |
           mkdir -p /tmp/site
           cp -r out/. /tmp/site/
+          if [ "${{ steps.apk.outputs.apk_ok }}" = "true" ]; then
+            mkdir -p /tmp/site/downloads
+            cp -r apk_parts/. /tmp/site/downloads/
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan gh-pages
