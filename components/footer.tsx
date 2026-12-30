@@ -12,6 +12,7 @@ export function Footer() {
     { href: `/${locale}/about/`, label: t.nav.about },
     { href: `/${locale}/experience/`, label: t.nav.experience },
     { href: `/${locale}/projects/`, label: t.nav.projects },
+    { href: `/${locale}/blog/`, label: t.nav.blog },
     { href: `/${locale}/contact/`, label: t.nav.contact },
   ];
 
@@ -100,6 +101,9 @@ export function Footer() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 text-xs text-muted-foreground/70">
           <p>{t.footer.rights}</p>
+          <p dir="ltr" className="font-medium tracking-wide">
+            128Y — 128y.ir
+          </p>
         </div>
       </div>
     </footer>

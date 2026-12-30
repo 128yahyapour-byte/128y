@@ -5,14 +5,14 @@ import { ventures } from "@/lib/data";
 
 /** Soft marquee of the venture names — the résumé's own trust bar. */
 export function TrustBar() {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const items = [...ventures, ...ventures]; // duplicated for a seamless loop
 
   return (
-    <section aria-label="products" className="border-y border-border">
+    <section aria-label={t.trustBar.label} className="border-y border-border">
       <div className="mx-auto max-w-6xl px-5 py-6">
         <p className="mb-4 text-xs font-semibold text-muted-foreground">
-          محصولات
+          {t.trustBar.label}
         </p>
       </div>
       <div className="overflow-hidden" dir="ltr">

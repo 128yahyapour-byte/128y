@@ -4,20 +4,29 @@ import { FounderPortrait } from "@/components/founder-portrait";
 import { SkillsGrid } from "@/components/skills-grid";
 import { SectionHeader } from "@/components/section-header";
 import { Reveal } from "@/components/reveal";
+import { JsonLd } from "@/components/json-ld";
 import { Badge } from "@/components/ui/card";
 import { personal } from "@/lib/data";
 import type { Locale } from "@/lib/locales";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale: raw } = await params;
+  const locale = (raw === "en" ? "en" : "fa") as Locale;
   const t = locale === "en" ? en : fa;
-  return { title: t.nav.about, description: t.meta.description };
+  return pageMetadata({
+    locale,
+    path: "about/",
+    title: t.pageMeta.about.title,
+    description: t.pageMeta.about.description,
+    image: `/${locale}/og/about/og.png`,
+  });
 }
 
 export default async function AboutPage({
@@ -31,6 +40,7 @@ export default async function AboutPage({
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+      <JsonLd data={breadcrumbLd(locale, [{ name: t.nav.about, path: "about/" }])} />
       {/* Editorial opening: narrative with the portrait between paragraphs */}
       <div className="mx-auto max-w-3xl">
         <Reveal>

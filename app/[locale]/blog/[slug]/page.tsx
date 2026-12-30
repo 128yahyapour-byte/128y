@@ -5,9 +5,11 @@ import { formatPostDate, getPost, getPostSlugs } from "@/lib/blog";
 import { Mdx } from "@/components/mdx";
 import { PageTransition } from "@/components/page-transition";
 import { Reveal } from "@/components/reveal";
+import { JsonLd } from "@/components/json-ld";
 import type { Locale } from "@/lib/locales";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
+import { blogPostingLd, breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 // Only the posts that exist at build time are served; anything else is a 404.
 export const dynamicParams = false;
@@ -29,35 +31,15 @@ export async function generateMetadata({
   const locale = localeOf(raw);
   const post = getPost(slug, locale);
   if (!post) return {};
-  const image = {
-    url: `/${locale}/blog/${slug}/og.png`,
-    width: 1200,
-    height: 630,
-    alt: post.title,
-  };
-  return {
+  return pageMetadata({
+    locale,
+    path: `blog/${slug}/`,
     title: post.title,
     description: post.description,
-    alternates: {
-      canonical: `/${locale}/blog/${slug}/`,
-      languages: { fa: `/fa/blog/${slug}/`, en: `/en/blog/${slug}/` },
-    },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      type: "article",
-      locale: locale === "fa" ? "fa_IR" : "en_US",
-      publishedTime: post.date,
-      url: `/${locale}/blog/${slug}/`,
-      images: [image],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [image],
-    },
-  };
+    image: `/${locale}/blog/${slug}/og.png`,
+    type: "article",
+    publishedTime: post.date,
+  });
 }
 
 export default async function PostPage({
@@ -72,8 +54,24 @@ export default async function PostPage({
   if (!post) notFound();
 
   return (
-    <PageTransition>
-      <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
+    <>
+      <JsonLd
+        data={breadcrumbLd(locale, [
+          { name: t.blog.title, path: "blog/" },
+          { name: post.title, path: `blog/${slug}/` },
+        ])}
+      />
+      <JsonLd
+        data={blogPostingLd({
+          locale,
+          slug,
+          title: post.title,
+          description: post.description,
+          date: post.date,
+        })}
+      />
+      <PageTransition>
+        <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
         <Reveal>
           <Link
             href={`/${locale}/blog/`}
@@ -94,6 +92,7 @@ export default async function PostPage({
           <Mdx source={post.body} />
         </div>
       </article>
-    </PageTransition>
+      </PageTransition>
+    </>
   );
 }

@@ -2,9 +2,69 @@ import type { Dict } from "./fa";
 
 const en: Dict = {
   meta: {
-    title: "Hossein Yahyapour — Founder & Internet Business Strategist",
+    title: "Hossein Yahyapour | Product Manager, Startup Founder & Web Design — 128Y",
     description:
-      "Founder of 10+ Iranian internet startups since 2009 — from content and music platforms to online food ordering and B2B supply chains. MBA & DBA in Management.",
+      "Hossein Yahyapour (128Y): founder of 11+ Iranian internet startups and product manager since 2008 — from web design and music content to online food ordering and B2B supply chains. MBA & DBA.",
+    keywords: [
+      "Hossein Yahyapour",
+      "product manager",
+      "startup founder",
+      "startup",
+      "web design",
+      "128Y",
+      "128y.ir",
+      "business strategy",
+      "MBA",
+      "DBA",
+    ],
+  },
+  pageMeta: {
+    about: {
+      title: "About — Product Manager & Startup Founder",
+      description:
+        "About Hossein Yahyapour: founder and product manager for internet businesses, MBA and DBA in business management, based in Mashhad; principles, key skills and career path.",
+    },
+    experience: {
+      title: "Career path — startups and roles since 2008",
+      description:
+        "Hossein Yahyapour's career since 2008: Bia2Yes, Patogh-DL, Ziryab, FerzFood, FerzMarket, AsaCart and D-Q — founder and product roles, periods and key numbers.",
+    },
+    projects: {
+      title: "Projects & startups",
+      description:
+        "Projects and startups by product manager and founder Hossein Yahyapour: the full story of each internet product, from idea and web design to revenue model and launch.",
+    },
+    contact: {
+      title: "Contact — startup consulting & web design",
+      description:
+        "Contact Hossein Yahyapour for partnerships, product management consulting and web design: phone, email, Telegram, Instagram and a direct contact form.",
+    },
+  },
+  faq: {
+    title: "Frequently asked questions",
+    subtitle: "Short answers to the questions people ask most.",
+    items: [
+      {
+        q: "Who is Hossein Yahyapour?",
+        a: "Founder and product manager of 11+ internet businesses since 2008; MBA and DBA in business management, born in Kashmar and based in Mashhad. Every venture was bootstrapped with his own capital.",
+      },
+      {
+        q: "Which startups has he built?",
+        a: "Bia2Yes, Patogh-DL (300K registered users), Ziryab, PatoghBux, 09 Iran, CampSMS, FerzFood, FerzMarket, AsaCart and D-Q — as founder or product lead in each.",
+      },
+      {
+        q: "What does he offer for collaborations?",
+        a: "Startup strategy and revenue-model consulting, product management from wireframe to launch, and web design and launch of internet businesses.",
+      },
+      {
+        q: "How can I get in touch?",
+        a: "Through the contact form, email Yahyapour128@gmail.com, phone +98 935 842 4402 or Telegram @Yahyapour128. Available for partnerships, consulting or roles.",
+      },
+      {
+        q: "What is 128Y?",
+        a: "The personal brand of Hossein Yahyapour and the address of this website (128y.ir) — where his career, projects and skills are gathered in one place.",
+      },
+    ],
   },
   skip: "Skip to content",
   nav: {

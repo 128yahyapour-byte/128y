@@ -10,7 +10,7 @@ import { Footer } from "@/components/footer";
 import { PageTransition } from "@/components/page-transition";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
-import { contact } from "@/lib/data";
+import { SITE_NAME, SITE_URL, personGraph } from "@/lib/seo";
 
 const vazir = Vazirmatn({
   subsets: ["arabic", "latin"],
@@ -24,8 +24,6 @@ const inter = Inter({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
 export function generateStaticParams() {
   return [{ locale: "fa" }, { locale: "en" }];
 }
@@ -37,6 +35,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = locale === "en" ? en : fa;
+  const ogImage = {
+    url: `/${locale}/og.png`,
+    width: 1200,
+    height: 630,
+    alt: t.hero.name,
+  };
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -45,18 +49,46 @@ export async function generateMetadata({
       template: `%s | ${t.hero.name}`,
     },
     description: t.meta.description,
+    keywords: t.meta.keywords,
+    applicationName: SITE_NAME,
+    authors: [{ name: t.hero.name, url: `${SITE_URL}/${locale}/` }],
+    creator: t.hero.name,
+    publisher: SITE_NAME,
+    category: "business",
     alternates: {
       canonical: `/${locale}/`,
-      languages: { fa: "/fa/", en: "/en/" },
+      languages: {
+        fa: "/fa/",
+        en: "/en/",
+        "x-default": "/fa/",
+      },
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
     openGraph: {
       title: t.meta.title,
       description: t.meta.description,
       type: "website",
       locale: locale === "fa" ? "fa_IR" : "en_US",
-      siteName: t.hero.name,
+      siteName: SITE_NAME,
+      url: `/${locale}/`,
+      images: [ogImage],
     },
-    twitter: { card: "summary", title: t.meta.title, description: t.meta.description },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.title,
+      description: t.meta.description,
+      images: [ogImage],
+    },
   };
 }
 
@@ -71,19 +103,7 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) notFound();
   const t = locale === "en" ? en : fa;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Hossein Yahyapour",
-    alternateName: "حسین یحیی‌پور",
-    url: `${SITE_URL}/${locale}/`,
-    email: contact.email,
-    telephone: "+989358424402",
-    jobTitle: "Founder & Business Development Strategist",
-    description: t.meta.description,
-    knowsLanguage: ["fa", "en"],
-    sameAs: [contact.telegramHref, contact.instagramHref],
-  };
+  const jsonLd = personGraph(locale);
 
   return (
     <html
@@ -100,7 +120,7 @@ export default async function LocaleLayout({
       <body className="font-sans">
         <script id="theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
-          id="person-jsonld"
+          id="site-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />

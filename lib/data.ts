@@ -280,13 +280,13 @@ export const skillGroups: SkillGroup[] = [
     items: {
       fa: [
         "طراحی وایرفریم و نسخه اولیه رابط کاربری",
-        "مدیریت چرخه توسعه وب‌سایت",
+        "طراحی سایت و مدیریت چرخه توسعه وب‌سایت",
         "طراحی راهبرد حضور در رسانه‌های اجتماعی",
         "به‌کارگیری ابزارهای تحلیل داده و اتوماسیون",
       ],
       en: [
         "Wireframing & first-draft UI design",
-        "Managing the website development lifecycle",
+        "Web design & managing the website development lifecycle",
         "Social-media presence strategy",
         "Data-analysis & automation tooling",
       ],

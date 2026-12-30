@@ -3,10 +3,12 @@ import Link from "next/link";
 import { formatPostDate, getPosts } from "@/lib/blog";
 import { PageTransition } from "@/components/page-transition";
 import { Reveal } from "@/components/reveal";
+import { JsonLd } from "@/components/json-ld";
 import { Card } from "@/components/ui/card";
 import type { Locale } from "@/lib/locales";
 import fa from "@/lib/dictionaries/fa";
 import en from "@/lib/dictionaries/en";
+import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 function localeOf(raw: string): Locale {
   return raw === "en" ? "en" : "fa";
@@ -20,26 +22,13 @@ export async function generateMetadata({
   const { locale: raw } = await params;
   const locale = localeOf(raw);
   const t = locale === "en" ? en : fa;
-  return {
+  return pageMetadata({
+    locale,
+    path: "blog/",
     title: t.blog.title,
     description: t.blog.description,
-    alternates: {
-      canonical: `/${locale}/blog/`,
-      languages: { fa: "/fa/blog/", en: "/en/blog/" },
-    },
-    openGraph: {
-      title: t.blog.title,
-      description: t.blog.description,
-      type: "website",
-      locale: locale === "fa" ? "fa_IR" : "en_US",
-      url: `/${locale}/blog/`,
-    },
-    twitter: {
-      card: "summary",
-      title: t.blog.title,
-      description: t.blog.description,
-    },
-  };
+    image: `/${locale}/og/blog/og.png`,
+  });
 }
 
 export default async function BlogPage({
@@ -54,6 +43,7 @@ export default async function BlogPage({
 
   return (
     <PageTransition>
+      <JsonLd data={breadcrumbLd(locale, [{ name: t.blog.title, path: "blog/" }])} />
       <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
         <Reveal>
           <h1 className="text-balance text-3xl font-semibold leading-snug tracking-tight sm:text-4xl">

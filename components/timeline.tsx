@@ -9,7 +9,9 @@ import { Reveal } from "@/components/reveal";
 export function Timeline({ limit }: { limit?: number }) {
   const { locale } = useI18n();
   // Oldest first, so a visitor can follow the founder's journey from the start.
-  const items = (limit ? ventures.slice(0, limit) : ventures).sort(
+  // Copy before sorting: never mutate the shared `ventures` array, or the
+  // marquee and the other lists render in a different order than on the server.
+  const items = (limit ? ventures.slice(0, limit) : [...ventures]).sort(
     (a, b) => a.startYear - b.startYear
   );
 

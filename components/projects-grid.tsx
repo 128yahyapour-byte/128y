@@ -96,7 +96,9 @@ function ProjectCard({ venture, index }: { venture: Venture; index: number }) {
 
 /** Venture cards grid, oldest first so the journey reads chronologically. */
 export function ProjectsGrid({ limit }: { limit?: number }) {
-  const items = (limit ? ventures.slice(0, limit) : ventures).sort(
+  // Copy before sorting: never mutate the shared `ventures` array (the
+  // trust-bar marquee reads it too, and mutating it breaks hydration).
+  const items = (limit ? ventures.slice(0, limit) : [...ventures]).sort(
     (a, b) => a.startYear - b.startYear
   );
 

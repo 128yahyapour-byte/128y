@@ -5,16 +5,19 @@ export function SectionHeader({
   title,
   subtitle,
   className,
+  as: Heading = "h2",
 }: {
   title: string;
   subtitle?: string;
   className?: string;
+  /** Pages whose top section is the page's main heading pass "h1". */
+  as?: "h1" | "h2";
 }) {
   return (
     <Reveal className={cn("mb-10 max-w-2xl", className)}>
-      <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <Heading className="text-2xl font-extrabold tracking-tight sm:text-3xl">
         {title}
-      </h2>
+      </Heading>
       {subtitle ? (
         <p className="mt-2 text-sm font-light text-muted-foreground sm:text-base">
           {subtitle}
