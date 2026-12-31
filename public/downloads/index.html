@@ -57,13 +57,34 @@ async function loadInfo() {
   el("dl").textContent = "دانلود و نصب نسخهٔ جدید";
 }
 
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function downloadParts(parts) {
   const chunks = [];
+  let total = 0;
   for (let i = 0; i < parts.length; i++) {
     const res = await fetch(parts[i], { cache: "no-store" });
     if (!res.ok) throw new Error("part " + (i + 1) + " failed");
-    chunks.push(await res.arrayBuffer());
+    const chunk = await res.arrayBuffer();
+    chunks.push(chunk);
+    total += chunk.byteLength;
     el("dl").textContent = "در حال دانلود… " + Math.round(((i + 1) / parts.length) * 100) + "٪";
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(new Uint8Array(chunk), offset);
+    offset += chunk.byteLength;
+  }
+  if (info && info.sha256 && crypto && crypto.subtle) {
+    el("dl").textContent = "بررسی سلامت فایل…";
+    const actual = await sha256Hex(merged);
+    if (actual.toLowerCase() !== String(info.sha256).toLowerCase()) {
+      throw new Error("hash mismatch");
+    }
   }
   const blob = new Blob(chunks, { type: "application/vnd.android.package-archive" });
   const url = URL.createObjectURL(blob);
@@ -90,7 +111,9 @@ el("dl").onclick = async () => {
     }
   } catch (e) {
     el("error").style.display = "block";
-    el("error").textContent = "دانلود ناموفق بود؛ دوباره تلاش کنید یا از لینک پشتیبان گیت‌هاب استفاده کنید.";
+    el("error").textContent = e && e.message === "hash mismatch"
+      ? "فایل دانلودشده با نسخهٔ رسمی یکی نیست؛ دوباره تلاش کنید."
+      : "دانلود ناموفق بود؛ دوباره تلاش کنید یا از لینک پشتیبان گیت‌هاب استفاده کنید.";
     btn.textContent = "دانلود و نصب نسخهٔ جدید";
   }
   btn.disabled = false;
