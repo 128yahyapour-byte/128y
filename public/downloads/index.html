@@ -63,31 +63,66 @@ async function sha256Hex(bytes) {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function downloadParts(parts) {
-  const chunks = [];
-  let total = 0;
-  for (let i = 0; i < parts.length; i++) {
-    const res = await fetch(parts[i], { cache: "no-store" });
-    if (!res.ok) throw new Error("part " + (i + 1) + " failed");
+async function contentLength(url) {
+  const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+  const len = res.headers.get("content-length");
+  return res.ok && len ? parseInt(len, 10) : null;
+}
+
+async function fetchInto(url, buffer, offset) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("part failed");
+  if (!res.body || !res.body.getReader) {
     const chunk = await res.arrayBuffer();
-    chunks.push(chunk);
-    total += chunk.byteLength;
-    el("dl").textContent = "در حال دانلود… " + Math.round(((i + 1) / parts.length) * 100) + "٪";
+    buffer.set(new Uint8Array(chunk), offset);
+    return chunk.byteLength;
   }
-  const merged = new Uint8Array(total);
+  const reader = res.body.getReader();
+  let written = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer.set(value, offset + written);
+    written += value.byteLength;
+  }
+  return written;
+}
+
+async function downloadParts(parts) {
+  // اندازهٔ هر بخش از پیش گرفته می‌شود تا یک بافر تنها ساخته شود و در تلویزیون
+  // ۲ گیگابایتی حافظه دوبار مصرف نشود.
+  const sizes = [];
+  let total = 0;
+  for (const part of parts) {
+    const size = await contentLength(part);
+    if (!size || size <= 0) throw new Error("part size unknown");
+    sizes.push(size);
+    total += size;
+  }
+  const buffer = new Uint8Array(total);
   let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(new Uint8Array(chunk), offset);
-    offset += chunk.byteLength;
+  for (let i = 0; i < parts.length; i++) {
+    let written = 0;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        written = await fetchInto(parts[i], buffer, offset);
+        break;
+      } catch (e) {
+        if (attempt === 3) throw new Error("part " + (i + 1) + " failed");
+      }
+    }
+    offset += written;
+    el("dl").textContent = "در حال دانلود… " + Math.round((offset / total) * 100) + "٪";
   }
+  if (offset !== total) throw new Error("size mismatch");
   if (info && info.sha256 && crypto && crypto.subtle) {
     el("dl").textContent = "بررسی سلامت فایل…";
-    const actual = await sha256Hex(merged);
+    const actual = await sha256Hex(buffer);
     if (actual.toLowerCase() !== String(info.sha256).toLowerCase()) {
       throw new Error("hash mismatch");
     }
   }
-  const blob = new Blob(chunks, { type: "application/vnd.android.package-archive" });
+  const blob = new Blob([buffer], { type: "application/vnd.android.package-archive" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
