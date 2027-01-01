@@ -34,14 +34,13 @@
   </div>
 </div>
 <script>
-const BASE = "https://128yahyapour-byte.github.io/smartarchive-app/";
 const el = (id) => document.getElementById(id);
 (async () => {
   try {
-    const res = await fetch(BASE + "version.json", { cache: "no-store" });
+    const res = await fetch("version.json", { cache: "no-store" });
     if (!res.ok) throw new Error();
     const v = await res.json();
-    const apkUrl = v.apk && v.apk.startsWith("http") ? v.apk : BASE + v.apk;
+    const apkUrl = v.apk && v.apk.startsWith("http") ? v.apk : v.apk ? v.apk : "https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk";
     el("version").innerHTML = "نسخهٔ <b>" + (v.versionName || v.versionCode) + "</b> آمادهٔ دانلود است";
     const btn = el("dl");
     btn.disabled = false;
