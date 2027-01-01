@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /_next/static/media/
+
+Host: https://128y.ir
+Sitemap: https://128y.ir/sitemap.xml

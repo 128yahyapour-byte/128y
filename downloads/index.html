@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دانلود آرشیو عکس تلویزیونی — 128y</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Tahoma, sans-serif; background: #F2F2F7; color: #1C1C1E; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { background: #FFFFFF; border-radius: 20px; padding: 40px 32px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+  .icon { font-size: 56px; margin-bottom: 12px; }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  .sub { color: #8E8E93; font-size: 14px; margin-bottom: 24px; }
+  .version { background: #F2F2F7; border-radius: 12px; padding: 14px; margin-bottom: 20px; font-size: 14px; color: #8E8E93; }
+  .version b { color: #1C1C1E; }
+  .btn { display: block; width: 100%; background: #007AFF; color: #fff; text-decoration: none; border: none; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .btn:disabled { background: #E5E5EA; color: #8E8E93; cursor: default; }
+  .btn:active { opacity: .8; }
+  .gh { display: inline-block; margin-top: 10px; font-size: 12px; color: #007AFF; text-decoration: none; }
+  .note { margin-top: 14px; font-size: 12px; color: #8E8E93; line-height: 1.8; }
+  .error { color: #FF3B30; font-size: 13px; margin-bottom: 16px; display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">🖼️</div>
+  <h1>آرشیو عکس تلویزیونی</h1>
+  <div class="sub">نسخهٔ اندروید TV — نصب با مرورگر</div>
+  <div class="error" id="error"></div>
+  <div class="version" id="version">در حال دریافت اطلاعات نسخه…</div>
+  <button class="btn" id="dl" disabled>در حال آماده‌سازی…</button>
+  <a class="gh" href="https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk">دانلود مستقیم از گیت‌هاب (پشتیبان)</a>
+  <div class="note">
+    پس از دانلود، سیستم‌عامل از شما اجازهٔ «نصب از منابع ناشناس» می‌پرسد؛ اجازه بدهید تا نصب انجام شود.<br>
+    نسخهٔ جدید روی نسخهٔ قبلی نصب می‌شود و عکس‌ها و تنظیمات شما سر جای خود می‌مانند؛ برنامهٔ نصب‌شده را حذف نکنید.<br>
+    اگر نسخهٔ قدیمی نصب است، به‌جای نصب دستی از «تنظیمات ← به‌روزرسانی» داخل خود برنامه استفاده کنید تا به‌روزرسانی به‌صورت خودکار دانلود و نصب شود.
+  </div>
+</div>
+<script>
+const GITHUB_APK_URL = "https://github.com/128yahyapour-byte/smartarchive-app/releases/download/latest/app.apk";
+const el = (id) => document.getElementById(id);
+let info = null;
+
+async function loadInfo() {
+  try {
+    const res = await fetch("version.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("version.json not found");
+    info = await res.json();
+  } catch (e) {
+    info = null;
+  }
+  if (info && (info.versionName || info.versionCode)) {
+    el("version").innerHTML = "آخرین نسخهٔ منتشرشده: <b>" + (info.versionName || info.versionCode) + "</b>";
+  } else {
+    el("version").textContent = "دانلود مستقیم از گیت‌هاب";
+  }
+  el("dl").disabled = false;
+  el("dl").textContent = "دانلود و نصب نسخهٔ جدید";
+}
+
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function contentLength(url) {
+  const res = await fetch(url, { method: "HEAD", cache: "no-store" });
+  const len = res.headers.get("content-length");
+  return res.ok && len ? parseInt(len, 10) : null;
+}
+
+async function fetchInto(url, buffer, offset) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("part failed");
+  if (!res.body || !res.body.getReader) {
+    const chunk = await res.arrayBuffer();
+    buffer.set(new Uint8Array(chunk), offset);
+    return chunk.byteLength;
+  }
+  const reader = res.body.getReader();
+  let written = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer.set(value, offset + written);
+    written += value.byteLength;
+  }
+  return written;
+}
+
+async function downloadParts(parts) {
+  // اندازهٔ هر بخش از پیش گرفته می‌شود تا یک بافر تنها ساخته شود و در تلویزیون
+  // ۲ گیگابایتی حافظه دوبار مصرف نشود.
+  const sizes = [];
+  let total = 0;
+  for (const part of parts) {
+    const size = await contentLength(part);
+    if (!size || size <= 0) throw new Error("part size unknown");
+    sizes.push(size);
+    total += size;
+  }
+  const buffer = new Uint8Array(total);
+  let offset = 0;
+  for (let i = 0; i < parts.length; i++) {
+    let written = 0;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        written = await fetchInto(parts[i], buffer, offset);
+        break;
+      } catch (e) {
+        if (attempt === 3) throw new Error("part " + (i + 1) + " failed");
+      }
+    }
+    offset += written;
+    el("dl").textContent = "در حال دانلود… " + Math.round((offset / total) * 100) + "٪";
+  }
+  if (offset !== total) throw new Error("size mismatch");
+  if (info && info.sha256 && crypto && crypto.subtle) {
+    el("dl").textContent = "بررسی سلامت فایل…";
+    const actual = await sha256Hex(buffer);
+    if (actual.toLowerCase() !== String(info.sha256).toLowerCase()) {
+      throw new Error("hash mismatch");
+    }
+  }
+  const blob = new Blob([buffer], { type: "application/vnd.android.package-archive" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "smartarchive-" + ((info && info.versionName) || "latest") + ".apk";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+
+el("dl").onclick = async () => {
+  const btn = el("dl");
+  btn.disabled = true;
+  el("error").style.display = "none";
+  try {
+    if (info && Array.isArray(info.parts) && info.parts.length) {
+      await downloadParts(info.parts);
+      btn.textContent = "دانلود انجام شد ✔";
+    } else {
+      window.location.href = GITHUB_APK_URL;
+      btn.textContent = "دانلود و نصب نسخهٔ جدید";
+    }
+  } catch (e) {
+    el("error").style.display = "block";
+    el("error").textContent = e && e.message === "hash mismatch"
+      ? "فایل دانلودشده با نسخهٔ رسمی یکی نیست؛ دوباره تلاش کنید."
+      : "دانلود ناموفق بود؛ دوباره تلاش کنید یا از لینک پشتیبان گیت‌هاب استفاده کنید.";
+    btn.textContent = "دانلود و نصب نسخهٔ جدید";
+  }
+  btn.disabled = false;
+};
+
+loadInfo();
+</script>
+</body>
+</html>
